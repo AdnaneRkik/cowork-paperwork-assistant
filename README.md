@@ -29,7 +29,12 @@ Download the [sample month](public/sample-month.zip), unzip it, connect the fold
 | Looks again at the papers the script asks about | Matches papers and payments, also one payment for two invoices or in another currency |
 | Explains the result in plain words | Works out deadlines and writes the Excel file, the same way every month |
 
-To use it for another company, change `vendors.csv` and [settings.json](plugin/skills/monthly-paperwork/scripts/settings.json).
+To use it for another company, change `vendors.csv` and [settings.json](plugin/skills/monthly-paperwork/scripts/settings.json). The script needs these columns, in any order. If one is missing it stops and says which.
+
+| File | Columns |
+|---|---|
+| `card-statement.csv` | `date` (2026-11-04), `text`, `amount` (1234.50, refunds with a minus) |
+| `vendors.csv` | `vendor`, `category`, `bank_account_ends_in` (may be empty) |
 
 ## Results
 Two made-up months, each given to Claude three times without and three times with the plugin. The right results were written down first ([eval/papers.py](eval/papers.py)), and fixed rules compare. No AI is involved in grading.
@@ -38,8 +43,8 @@ Two made-up months, each given to Claude three times without and three times wit
 |---|---|---|
 | Claude alone, November | 17, 17, 17 of 17 | 15, 17, 16 of 17 |
 | Claude with this plugin, November | 17, 17, 17 of 17 | 17, 17, 17 of 17 |
-| Claude alone, October (kept aside) | 11, 11, 11 of 11 | 8, 8, 8 of 8 |
-| Claude with this plugin, October (kept aside) | 11, 11, 11 of 11 | 8, 8, 8 of 8 |
+| Claude alone, October (rerun after one change) | 11, 11, 11 of 11 | 8, 8, 8 of 8 |
+| Claude with this plugin, October (rerun after one change) | 11, 11, 11 of 11 | 8, 8, 8 of 8 |
 <!-- end -->
 
 What this shows, and what it does not:
@@ -50,6 +55,7 @@ What this shows, and what it does not:
 - October was kept aside until the plugin was finished. Its first three runs found 8 of 8 ([eval/first-october](eval/first-october)). Claude alone had one good idea in that month: it warned about a new vendor whose bank account is not in the list. The plugin does this now too, and the runs in the table are with that change.
 - The grader was corrected twice after runs. It had missed right answers that were worded or split in another way, once with and once without the plugin.
 - After the last run one thing was fixed: in one run Claude had taken the card number on the receipts for a bank account, which put six pointless hints into the list. The script ignores it now.
+- Later the rule for "the same vendor" became stricter, because one shared ordinary word was enough to match two companies. The stored runs give the same results with the new rule, and one fresh run per month did too (17 of 17 and 11 of 11, 17 of 17 and 8 of 8).
 - Tested in Claude Code with Claude Sonnet 5, which loads the same plugin format as Cowork.
 
 ## Limits

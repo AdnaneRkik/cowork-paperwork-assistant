@@ -1,7 +1,7 @@
 {
   "name": "paperwork",
   "displayName": "Paperwork",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turns a folder of receipts, invoices and contracts (photos, scans, PDFs) into a checked Excel file for the accountant. Compares it with the card statement and says what is missing or needs a look. Demo for a made-up bike shop.",
   "author": { "name": "Adnane Rkik", "url": "https://adnaneautomations.com" },
   "license": "MIT"

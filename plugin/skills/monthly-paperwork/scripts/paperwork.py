@@ -10,12 +10,23 @@ SET = json.loads((Path(__file__).parent / "settings.json").read_text(encoding="u
 D = lambda x: Decimal(str(x)).quantize(Decimal("0.01")); iso = date.fromisoformat
 def cash(x, cur=HOME): return f"{'-' if x < 0 else ''}{'$' if cur == 'USD' else ''}{abs(x):,.2f}{'' if cur == 'USD' else ' ' + cur}"
 def day(d): return f"{d:%B} {d.day}, {d.year}"
+NEED = {"vendors.csv": ["vendor", "category", "bank_account_ends_in"], "card-statement.csv": ["date", "text", "amount"]}
 def rows(p):
     if not p.exists(): sys.exit(f"{p.name} is missing in {p.parent}")
-    with open(p, newline="", encoding="utf-8-sig") as f: return list(csv.DictReader(f))
-PLAIN = {"the", "and", "inc", "llc", "ltd", "gmbh", "shop", "store", "company", "refund", "online"}
-def words(s): return {w for w in re.sub(r"[^a-z0-9 ]", " ", s.lower()).split() if len(w) > 3 and w not in PLAIN and not w.isdigit()}
-def alike(a, b): return bool(words(a) & words(b))
+    with open(p, newline="", encoding="utf-8-sig") as f: R = csv.DictReader(f); out = [{(k or "").strip().lower(): (v or "").strip() if isinstance(v, str) else v for k, v in x.items()} for x in R]; found = [(h or "").strip().lower() for h in R.fieldnames or []]
+    need = NEED[p.name]; lost = [n for n in need if n not in found]
+    if lost: sys.exit(f"{p.name} needs the columns {', '.join(need)}, but it has {', '.join(found) or 'none'}. Please make a copy with these names. Dates look like 2026-11-04, amounts like 1234.50")
+    return out
+LEGAL = set("the and of for inc llc ltd gmbh co corp company refund online".split())
+# Words that many companies have in their name. On their own they never make two vendors the same.
+COMMON = set("group shop store supply supplies supplier parts part service services trading bike bikes cycle cycles air gas energy water print office post property hardware food foods market international".split())
+def words(s): return {x for x in re.sub(r"[^a-z0-9 ]", " ", s.lower().replace("'", "").replace("&", " ")).split() if len(x) > 1 and not x.isdigit()} - LEGAL
+def alike(a, b): return bool((words(a) & words(b)) - COMMON)  # for the short texts on a card statement, where the amount has to fit too
+def same(a, b): a, b = words(a), words(b); return a == b != set() or bool((a & b) - COMMON) and (a <= b or b <= a)  # the same vendor: one name holds all the words of the other
+def vendor(name, known):
+    """The row of vendors.csv: the exact name first, then the one closest to it. Two that fit equally well count as none."""
+    if name.strip().lower() in known: return known[name.strip().lower()]
+    fit = sorted(((len(words(n) ^ words(name)), n) for n in known if same(n, name))); return known[fit[0][1]] if fit and (len(fit) == 1 or fit[0][0] < fit[1][0]) else None
 def when(d): n = (d - date.today()).days; return ", THIS DATE HAS PASSED" if n < 0 else f", in {n} days" if n < 61 else ""
 def before(d, days, months):
     if not months: return d - timedelta(days=days)
@@ -49,19 +60,22 @@ def load(path, folder):
 
 def check(P, folder, month):
     known = {r["vendor"].lower(): r for r in rows(folder / "vendors.csv")}
-    card = [{"date": iso(r["date"]), "text": r["text"], "amount": D(r["amount"]), "papers": []} for r in rows(folder / "card-statement.csv")]
+    card = []
+    for i, r in enumerate(rows(folder / "card-statement.csv"), 2):
+        try: card.append({"date": iso(r["date"]), "text": r["text"], "amount": D(r["amount"]), "papers": []})
+        except (ValueError, InvalidOperation): sys.exit(f"card-statement.csv, line {i}: {r['date']} or {r['amount']} cannot be used. Dates look like 2026-11-04, amounts like 1234.50")
     first, last = iso(month + "-01"), iso(month + "-01").replace(day=calendar.monthrange(int(month[:4]), int(month[5:]))[1]); seen = []
     for p in P:
         if p["kind"] in ("contract", "other"): continue
-        v = next((r for n, r in known.items() if alike(n, p.get("vendor") or "")), None); p["category"] = (v or {}).get("category") or "To be decided"
+        v = p["known"] = vendor(p.get("vendor") or "", known); p["category"] = (v or {}).get("category") or "To be decided"
         # 1. Does it belong here? Second copies, other companies and other months do not count
         for q in seen:
             same_nr = p.get("number") and q.get("number") and str(p["number"]).lower() == str(q["number"]).lower(); no_nr = not p.get("number") and not q.get("number") and p["date"] and p["date"] == q["date"] and p["total"] and p["total"] == q["total"]
-            if alike(p.get("vendor") or "", q.get("vendor") or "") and (same_nr or no_nr):
+            if same(p.get("vendor") or "", q.get("vendor") or "") and (same_nr or no_nr):
                 p["aside"] = f"Second copy of {q['file']}"
                 if p["total"] != q["total"]: p["flags"].append((1, f"Same number as {q['file']}, but another total")); p["look"].append(f"total (same number as {q['file']}, other amount)")
         if not p["aside"]: seen.append(p)
-        if p.get("to") and not alike(p["to"].split(",")[0], SET["company"]): p["aside"] = p["aside"] or "Addressed to somebody else"; p["flags"].append((2, f"Addressed to {p['to'].split(',')[0]}, not to {SET['company']}")); p["look"].append("to")
+        if p.get("to") and not same(p["to"].split(",")[0], SET["company"]): p["aside"] = p["aside"] or "Addressed to somebody else"; p["flags"].append((2, f"Addressed to {p['to'].split(',')[0]}, not to {SET['company']}")); p["look"].append("to")
         if p["date"] and not first <= p["date"] <= last: p["aside"] = p["aside"] or f"Not from this month, dated {day(p['date'])}"; p["look"].append("date")
         # 2. Does the paper itself add up?
         if p["unreadable"]: p["flags"].append((2, f"Cannot be read: {', '.join(p['unreadable'])}")); p["look"].append(", ".join(p["unreadable"]))
@@ -93,7 +107,7 @@ def check(P, folder, month):
     for p in P:
         if p["kind"] not in ("receipt", "invoice", "credit") or p["aside"]: continue
         if p["cur"] == HOME and p["total"] is not None: p["usd"] = p["total"]
-        if p.get("account") and not any(alike(n, p.get("vendor") or "") for n in known): p["flags"].append((3 if p["card"] else 0, f"Not in vendors.csv, so the bank account ending in {p['account']} could not be checked" + ("" if p["card"] else ". Call the vendor before paying")))
+        if p.get("account") and not p["known"]: p["flags"].append((3 if p["card"] else 0, f"Not in vendors.csv, so the bank account ending in {p['account']} could not be checked" + ("" if p["card"] else ". Call the vendor before paying")))
         if p in free:
             if p["kind"] == "receipt": p["flags"].append((3, "No payment on the card statement of this month")); p["look"].append("date, total (no such payment on the card)")
             if p["usd"] is None: p["flags"].append((2, "Not in the total: the amount in dollars is not known"))
@@ -133,6 +147,13 @@ def xlsx(path, sheets):
             z.writestr(f"xl/worksheets/sheet{i}.xml", f'{top}<worksheet xmlns="{M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0">' + ('<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' if head else "") + "</sheetView></sheetViews><cols>" + "".join(f'<col min="{n}" max="{n}" width="{w}" customWidth="1"/>' for n, w in enumerate(widths, 1)) + "</cols><sheetData>" + "".join(f'<row r="{r}">' + "".join(cell(r, c, v) for c, v in enumerate(row)) + "</row>" for r, row in enumerate(data, 1)) + "</sheetData>" + (f'<autoFilter ref="A1:{chr(64 + len(widths))}{max(head, 2)}"/>' if head else "") + '<pageSetup orientation="landscape" fitToHeight="0"/></worksheet>')
 
 
+def reminders(due):
+    """The calendar file with the last day to cancel each contract."""
+    safe = lambda x: re.sub(r"([,;])", r"\\\1", x)
+    t = "".join(f"BEGIN:VEVENT\r\nUID:{p['deadline']:%Y%m%d}-{p['n']}@paperwork\r\nDTSTAMP:{p['deadline']:%Y%m%d}T000000Z\r\nDTSTART;VALUE=DATE:{p['deadline']:%Y%m%d}\r\nSUMMARY:Last day to cancel: {safe(p.get('what') or 'Contract')} ({safe(p.get('vendor') or '')})\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Contract\r\nTRIGGER:-P{SET['remind_days_before']}D\r\nEND:VALARM\r\nEND:VEVENT\r\n" for p in due)
+    return f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//paperwork//EN\r\n{t}END:VCALENDAR\r\n".encode()
+
+
 def write(P, card, missing, month, out):
     H = lambda *x: [(v, "head") for v in x]; book = sorted((p for p in P if p["kind"] in ("receipt", "invoice", "credit") and not p["aside"]), key=lambda p: (p["date"] or date.max, p["n"])); rest = [p for p in P if p["aside"] or p["kind"] == "other"]; deals = [p for p in P if p["kind"] == "contract"]
     why = lambda p: ". ".join(t for _, t in sorted(p["flags"])); total = sum((p["usd"] or 0 for p in book), Decimal(0)); paid = lambda p: f"Card, {day(p['card'][0]['date'])}" + (f" (together with {len(p['card'][0]['papers']) - 1} more)" if len(p["card"][0]["papers"]) > 1 else "") if p["card"] else "Not on the card statement"
@@ -148,9 +169,7 @@ def write(P, card, missing, month, out):
     for c in sorted({p["category"] for p in book}): top.append([c, (formula(f'SUMIF(Papers!F2:F{n},A{len(top) + 1},Papers!K2:K{n})', sum((p["usd"] or 0 for p in book if p["category"] == c), Decimal(0))), "money"), HOME])
     xlsx(out, [("Overview", [30, 16, 14], top, 0), ("To look at", [17, 28, 26, 78], look, len(look)), ("Papers", [26, 10, 25, 13, 14, 16, 10, 9, 14, 10, 13, 27, 48], papers, n), ("Card statement", [14, 32, 12, 38, 20], stat, len(stat)), ("Contracts", [28, 22, 26, 14, 12, 14, 40], con, len(con)), ("Left out", [26, 26, 13, 14, 10, 14, 10, 48], out_, len(out_))])
     due = [p for p in deals if p["deadline"]]
-    if due:
-        t = "".join(f"BEGIN:VEVENT\r\nUID:{p['deadline']:%Y%m%d}-{p['n']}@paperwork\r\nDTSTAMP:{p['deadline']:%Y%m%d}T000000Z\r\nDTSTART;VALUE=DATE:{p['deadline']:%Y%m%d}\r\nSUMMARY:Last day to cancel: {re.sub(r'([,;])', chr(92) * 2 + r'\1', p.get('what') or 'Contract')} ({re.sub(r'([,;])', chr(92) * 2 + r'\1', p.get('vendor') or '')})\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Contract\r\nTRIGGER:-P{SET['remind_days_before']}D\r\nEND:VALARM\r\nEND:VEVENT\r\n" for p in due)
-        (out.parent / "Contract deadlines.ics").write_bytes(f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//paperwork//EN\r\n{t}END:VCALENDAR\r\n".encode())
+    if due: (out.parent / "Contract deadlines.ics").write_bytes(reminders(due))
 
 
 def main():

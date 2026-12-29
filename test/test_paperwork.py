@@ -56,6 +56,21 @@ class Rules(unittest.TestCase):
         _, t, _ = small([paper(total=100.01)], []); self.assertIn("Difference $0.01", t)
     def test_unreadable_total_is_never_guessed(self):
         _, t, _ = small([paper(total=None, lines=[], unreadable=["total"])], []); self.assertIn("Cannot be read: total", t); self.assertIn("Not in the total", t); self.assertIn("TOTAL 1 papers, $0.00", t)
+    def test_a_shared_ordinary_word_is_not_the_same_vendor(self):
+        two = (("Torvane Parts Supply", "4471", "Stock"), ("Maple Bike Supply", "1111", "Stock"))
+        _, t, _ = small([paper(vendor="Maple Bike Supply", account="1111"), paper(file="b.pdf", vendor="Northwind Supply", account="2222")], [], two); self.assertNotIn("has changed", t); self.assertNotIn("Second copy", t); self.assertIn("CHECK b.pdf", t.replace("BEFORE PAYING b.pdf", "CHECK b.pdf")); self.assertIn("Not in vendors.csv", t); self.assertIn("TOTAL 2 papers, $200.00", t)
+    def test_vendor_names(self):
+        known = {n.lower(): n for n in ("UPS", "Dunmore Hardware", "Dunmore Water", "3M", "Post Office", "Lumenhall Energy GmbH")}
+        for name, want in (("UPS", "UPS"), ("Dunmore Hardware Inc.", "Dunmore Hardware"), ("Dunmore", None), ("Dunmore Electric", None), ("Supply", None), ("Post Office", "Post Office"), ("3M", "3M"), ("LUMENHALL", "Lumenhall Energy GmbH"), ("", None)): self.assertEqual(pw.vendor(name, known), want, name)
+    def test_other_column_names_get_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t); (t / "Paperwork").mkdir(); (t / "Paperwork/a.pdf").write_text("x"); (t / "p.json").write_text(json.dumps([paper()])); (t / "vendors.csv").write_text("Vendor,Category,Bank_account_ends_in\nTorvane Parts Supply,Stock,4471\n")
+            for text, want in (("Date,Description,Amount\n2026-11-06,TORVANE,100\n", "needs the columns date, text, amount, but it has date, description, amount"), ("Date,Text,Amount\n11/06/2026,TORVANE,100\n", "line 2: 11/06/2026"), ("Date,Text,Amount\n2026-11-06,TORVANE,100\n", "TOTAL 1 papers, $100.00")):
+                (t / "card-statement.csv").write_text(text); r = subprocess.run([sys.executable, SCRIPT, "write", t / "p.json", t, "2026-11"], capture_output=True, text=True); self.assertIn(want, r.stdout + r.stderr); self.assertNotIn("Traceback", r.stderr)
+    def test_runs_on_older_python(self):
+        """Cowork may use an older Python than ours. Before 3.12 an f-string may not hold a backslash or its own quotes."""
+        import ast, re
+        for f in (ROOT / "plugin").rglob("*.py"): self.assertFalse(re.search(r"^\s*(match|type) \w+.*[:=]$", f.read_text(encoding="utf-8"), re.M)); ast.parse(f.read_text(encoding="utf-8"), feature_version=(3, 9))
     def test_account(self):
         _, t, _ = small([paper(account="4471")], []); self.assertNotIn("BEFORE PAYING", t); _, t, _ = small([paper(account="9999")], []); self.assertIn("BEFORE PAYING", t)
     def test_new_vendor(self):

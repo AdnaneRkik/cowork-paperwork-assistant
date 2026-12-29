@@ -14,6 +14,8 @@ def sheet(n): rows = [[f"{v:%b} {v.day}, {v.year}" if hasattr(v, "year") else v 
 files = sorted({p["file"] for p in MONTHS["november"][0]}, key=str.lower); slug = lambda f: re.sub(r"[^a-z0-9]+", "-", f.lower()).strip("-") + ".jpg"
 data = {"files": [{"file": f, "img": "papers/" + slug(f)} for f in files], **{k: sheet(n) for k, n in (("papers", "Papers"), ("look", "To look at"), ("card", "Card statement"), ("contracts", "Contracts"), ("out", "Left out"))}, "score": score, "layout": {a: [" / ".join(runs[f"november-{a}-{n}"]["sheets"]) for n in (1, 2, 3)] for a in run.ARMS}}
 (P / "runs.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8"); shutil.copy(RUNS / f"{SHOW}.xlsx", P / "Paperwork.xlsx")
+from datetime import datetime; sys.path.insert(0, str(ROOT / "plugin/skills/monthly-paperwork/scripts")); import paperwork
+(P / "Deadlines.ics").write_bytes(paperwork.reminders([{"n": i, "vendor": c["With"], "what": c["What"], "deadline": datetime.strptime(c["Cancel by"], "%b %d, %Y").date()} for i, c in enumerate(data["contracts"]) if c["Cancel by"]]))
 def pack(out, src, skip=()):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(src.rglob("*")):
@@ -31,7 +33,7 @@ if "--pictures" in sys.argv:
             else: im = im.crop((16, 16, im.width - 16, im.height - 16))
             im.thumbnail((900, 1100)); im.save(P / "papers" / slug(f), quality=78, optimize=True)
 N = {"plain": "Claude alone", "plugin": "Claude with this plugin"}; show = lambda xs, k: ", ".join(str(x[k][0]) for x in xs) + (f" of {xs[0][k][1]}" if xs else "")
-text = "<!-- results -->\n| | Papers read right, each run | Problems and facts found, each run |\n|---|---|---|\n" + "".join(f"| {N[a]}, {m.capitalize()}{' (kept aside)' if m == 'october' else ''} | {show(score[a][m], 'papers')} | {show(score[a][m], 'found')} |\n" for m in MONTHS for a in run.ARMS) + "<!-- end -->"
+text = "<!-- results -->\n| | Papers read right, each run | Problems and facts found, each run |\n|---|---|---|\n" + "".join(f"| {N[a]}, {m.capitalize()}{' (rerun after one change)' if m == 'october' else ''} | {show(score[a][m], 'papers')} | {show(score[a][m], 'found')} |\n" for m in MONTHS for a in run.ARMS) + "<!-- end -->"
 (ROOT / "README.md").exists() and (ROOT / "README.md").write_text(re.sub(r"<!-- results -->.*<!-- end -->", lambda m: text, (ROOT / "README.md").read_text(encoding="utf-8"), flags=re.S), encoding="utf-8"); print(text)
 for a in run.ARMS:
     for m in MONTHS:
