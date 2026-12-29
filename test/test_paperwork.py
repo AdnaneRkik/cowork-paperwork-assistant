@@ -58,6 +58,13 @@ class Rules(unittest.TestCase):
         _, t, _ = small([paper(total=None, lines=[], unreadable=["total"])], []); self.assertIn("Cannot be read: total", t); self.assertIn("Not in the total", t); self.assertIn("TOTAL 1 papers, $0.00", t)
     def test_account(self):
         _, t, _ = small([paper(account="4471")], []); self.assertNotIn("BEFORE PAYING", t); _, t, _ = small([paper(account="9999")], []); self.assertIn("BEFORE PAYING", t)
+    def test_new_vendor(self):
+        new = paper(vendor="Someone New", account="1234"); _, t, _ = small([new], []); self.assertIn("BEFORE PAYING a.pdf, Someone New: Not in vendors.csv", t); _, t, _ = small([new], [("2026-11-06", "SOMEONE NEW", 100)]); self.assertIn("INFO a.pdf, Someone New: Not in vendors.csv", t); self.assertNotIn("BEFORE PAYING", t)
+    def test_card_number_on_a_receipt_is_no_bank_account(self):
+        for v in ("Someone New", "Torvane Parts Supply"): _, t, _ = small([paper(kind="receipt", vendor=v, account="6093")], []); self.assertNotIn("6093", t); self.assertNotIn("BEFORE PAYING", t)
+    def test_passed_date(self):
+        from datetime import timedelta
+        t = date.today(); self.assertIn("PASSED", pw.when(t - timedelta(days=1))); self.assertEqual(pw.when(t), ", in 0 days"); self.assertEqual(pw.when(t + timedelta(days=90)), "")
     def test_deadlines(self):
         self.assertEqual(pw.before(date(2027, 3, 31), 90, 0), date(2026, 12, 31)); self.assertEqual(pw.before(date(2027, 5, 31), 0, 3), date(2027, 2, 28)); self.assertEqual(pw.before(date(2027, 1, 15), 0, 1), date(2026, 12, 15))
     def test_contract_without_end(self):

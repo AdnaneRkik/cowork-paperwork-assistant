@@ -19,7 +19,7 @@ You read the papers. A script adds up, matches and writes the Excel file. Never 
 7. Tell the user, in this order and in plain words:
    - what needs a person, most urgent first. A changed bank account comes before everything else: nobody should pay before calling the vendor on a number they already know
    - which receipts are missing, with date and amount
-   - deadlines of contracts
+   - deadlines of contracts. If a date has passed, say so and that the contract has probably been extended. Do not work out the next date, the user has to ask the other side
    - what was left out of the total, and why
    - how many papers were read and the total
    Take all numbers from the output of the script.

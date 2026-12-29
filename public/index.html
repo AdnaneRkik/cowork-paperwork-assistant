@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paperwork assistant for Claude Cowork: receipts and invoices into Excel | Adnane R. Automations</title>
+  <meta name="description" content="A plugin that turns a month of receipts, invoices and contracts into a checked Excel file for the accountant, and says what is missing. Demo with made-up papers." />
+  <link rel="canonical" href="https://adnaneautomations.com/demos/cowork-paperwork-assistant/" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="demo.css?v=1" />
+  <style>
+    .desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; } @media (max-width: 760px) { .desk { grid-template-columns: 1fr; } }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; }
+    .thumbs button { position: relative; border: 2px solid var(--line); border-radius: 10px; padding: 0; height: 84px; overflow: hidden; background: var(--bg-2); cursor: pointer; } .thumbs button[aria-pressed=true] { border-color: var(--accent-deep); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; } .thumbs img[src*="/img-"] { object-position: center; } .thumbs i { position: absolute; right: 5px; top: 5px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; background: var(--ok); } .thumbs i.bad { background: var(--bad); } .thumbs i.out { background: var(--ink-faint); }
+    .big { display: block; width: 100%; max-height: 640px; object-fit: contain; object-position: top; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+    .key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9rem; color: var(--ink-soft); margin: 0 0 14px; } .key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--ok); } .key .bad::before { background: var(--bad); } .key .out::before { background: var(--ink-faint); }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: .95rem; } dt { color: var(--ink-faint); } dd { margin: 0; overflow-wrap: anywhere; } .rec + .rec { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; } .rec h3 { font-size: 1.1rem; } .rec .note { margin-top: 14px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 18px; } td.nb { white-space: nowrap; } td.missing { color: var(--bad); font-weight: 700; } @media (max-width: 640px) { table, tbody { display: block; } tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); } tr:has(th) { display: none; } td, td.num { display: block; text-align: left; border: 0; padding: 0; } td[data-l]:not([data-l=""])::before { content: attr(data-l) ": "; color: var(--ink-faint); font-weight: 400; } }
+    ol.plain { padding-left: 20px; margin: 8px 0 0; } ol.plain li { margin-bottom: 6px; color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <main class="page">
+    <span class="tag">Demo with made-up papers</span>
+    <h1>A paperwork assistant for Claude Cowork</h1>
+    <p class="lead">Saddlewick Cycles, a small bike shop, drops its receipts, invoices and contracts into one folder: photos, scans, PDFs. Claude reads them, a script checks them against the card statement, and the accountant gets one Excel file.</p>
+
+    <section class="panel">
+      <h2>One month, 22 files</h2>
+      <p style="margin-top:0">Click a paper to see what Claude read and what happened to it. This is a recorded run.</p>
+      <p class="key"><span>in the total</span><span class="bad">somebody has to look</span><span class="out">left out, or a contract</span></p>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="desk"><img class="big" id="big" alt="" /><div id="info" aria-live="polite"></div></div>
+      <p class="row" style="margin:22px 0 0"><a class="btn btn--main" href="Paperwork.xlsx" download>Download the Excel file it made</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>What the shop has to do</h2>
+      <div class="scroll"><table id="look"></table></div>
+      <h3 style="font-size:1.02rem;margin:24px 0 8px">Contracts</h3>
+      <div class="scroll"><table id="contracts"></table></div>
+      <p class="muted">The deadlines also come as a calendar file.</p>
+    </section>
+
+    <section class="panel">
+      <h2>The card statement, line by line</h2>
+      <div class="scroll"><table id="card"></table></div>
+    </section>
+
+    <section class="panel">
+      <h2>Do you need a plugin for this?</h2>
+      <p style="margin-top:0">For a single month, no. We gave Claude the same papers without the plugin, three times for each month, and it read every paper right. It also found the duplicates, the changed bank account and the missing receipts. If you do this once, just ask Claude.</p>
+      <div class="scroll"><table id="score"></table></div>
+      <p>The plugin is for doing it every month:</p>
+      <ul class="plain">
+        <li><b>The sum is always checked.</b> Without the plugin, two of three November runs did not notice the invoice that is $20 too high.</li>
+        <li><b>The Excel file always looks the same.</b> Without it, every run had other sheets and columns, and in one the total did not work because the formula counted itself.</li>
+        <li><b>The same papers give the same numbers.</b> In all three runs of each month. Only the wording of Claude's notes changes.</li>
+      </ul>
+      <details style="margin-top:16px"><summary>The sheets in the Excel file, three November runs each</summary><div class="scroll"><table id="layout"></table></div></details>
+      <p class="muted">Tested in Claude Code with Claude Sonnet 5, which loads the same plugin format. The right results were written down before, and fixed rules compare.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Try it in your own Claude</h2>
+      <ol class="plain">
+        <li>In the Claude app open Customize, then Plugins, then Add.</li>
+        <li>Choose "Add marketplace" and enter <code>AdnaneRkik/cowork-paperwork-assistant</code>, or upload the <a href="paperwork.plugin" download>plugin file</a>.</li>
+        <li>Download the <a href="sample-month.zip" download>sample month</a>, unzip it and connect the folder in Cowork.</li>
+        <li>Ask: "Get our November paperwork ready for the accountant."</li>
+      </ol>
+      <p class="muted">Cowork needs a paid Claude plan.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What to know before you use something like this</h2>
+      <ul class="plain">
+        <li>The originals stay as they are. The results are new files.</li>
+        <li>It pays nothing and books nothing. A person decides about every flagged paper.</li>
+        <li>What cannot be read is marked as such. The amount from the card statement is used, with a request to confirm it.</li>
+        <li>Claude reads the papers and can misread one. If the lines, the tax and the total do not add up, or the payment is not on the card statement, it has to look again. A wrong invoice number would not be noticed this way.</li>
+        <li>Receipts are private. Claude processes the files in the connected folder, so connect only what it needs.</li>
+        <li>For your company the vendor list, the categories and the layout of the Excel file change.</li>
+      </ul>
+      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own paperwork</a><a class="btn" href="https://github.com/AdnaneRkik/cowork-paperwork-assistant">Read the code</a></p>
+    </section>
+  </main>
+  <footer class="foot">Built by Adnane Rkik. Not affiliated with Anthropic.</footer>
+  <script type="module">
+    const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const d = await (await fetch("runs.json")).json(), money = (x, cur = "USD") => typeof x !== "number" ? x : `${x < 0 ? "-" : ""}${cur === "USD" ? "$" : ""}${Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${cur === "USD" ? "" : " " + cur}`;
+    const of = (list, f) => list.filter((r) => r.File === f), urgent = (r) => d.look.some((l) => l.File === r.File && l["How urgent"] !== "For information");
+    const rec = (title, pill, cls, pairs, note, bad) => { const b = el("div", "rec"), h = el("div", "row"); h.append(el("h3", "", title), el("span", `pill ${cls}`, pill)); const l = el("dl"); for (const [k, v] of pairs) if (v != null && v !== "") l.append(el("dt", "", k), el("dd", "", v)); b.append(h, l); if (note) b.append(el("p", `note${bad ? " note--bad" : ""}`, note)); return b; };
+    const show = (x, button) => {
+      [...$("thumbs").children].forEach((b) => b.setAttribute("aria-pressed", b === button)); $("big").src = x.img; $("big").alt = `The paper ${x.file}`; const out = [];
+      for (const p of of(d.papers, x.file)) out.push(rec(p.Vendor, "In the total", urgent(p) ? "pill--high" : "pill--ok", [["Kind", p.Kind], ["Number", p.Number], ["Date", p.Date], ["Category", p.Category], ["Tax", money(p.Tax, p.Currency)], ["Tip", money(p.Tip, p.Currency)], ["Total on the paper", money(p["Total on the paper"], p.Currency)], ["Counted as", p.Currency === "USD" && typeof p["Total on the paper"] === "number" ? null : money(p["Total in USD"])], ["Paid", p.Paid]], p["Please look at"], urgent(p)));
+      for (const p of of(d.out, x.file)) out.push(rec(p.Vendor || "Not a bill", "Left out", "", [["Number", p.Number], ["Date", p.Date], ["Total on the paper", money(p["Total on the paper"], p.Currency)]], p["Why it is not in the total"], urgent(p)));
+      for (const p of of(d.contracts, x.file)) out.push(rec(p.With, "Contract", "", [["What", p.What], ["Ends", p.Ends], ["Goes on by itself", p["Goes on by itself"]], ["Cancel by", p["Cancel by"]]], p["Please look at"]));
+      $("info").replaceChildren(el("p", "muted", x.file), ...out); $("info").firstChild.style.marginTop = 0;
+    };
+    d.files.forEach((x) => { const b = el("button"), i = el("img"); b.type = "button"; b.setAttribute("aria-label", x.file); i.src = x.img; i.alt = ""; i.loading = "lazy"; const p = of(d.papers, x.file); b.append(i, el("i", urgent({ File: x.file }) ? "bad" : p.length ? "" : "out")); b.onclick = () => show(x, b); $("thumbs").append(b); });
+    $("thumbs").children[d.files.findIndex((x) => x.file.startsWith("brightpeddle"))].click();
+    const table = (t, head, rows, num = [], cls = () => "", labels = []) => { const line = (tag, xs) => { const tr = el("tr"); xs.forEach((x, i) => tr.append(el(tag, num.includes(i) ? "num" : tag === "td" ? cls(x, i) : "", x))); if (tag === "td") [...tr.children].forEach((c, i) => { if (labels[i]) c.dataset.l = labels[i]; }); return tr; }; t.append(line("th", head), ...rows.map((r) => line("td", r))); };
+    const clean = (l) => l["How urgent"] !== "For information"; table($("look"), ["How urgent", "Vendor", "What"], d.look.filter(clean).map((l) => [l["How urgent"], l.Vendor, l.What]), [], (x, i) => i ? "" : ["Before paying", "Ask the vendor"].includes(x) ? "missing nb" : "nb");
+    table($("contracts"), ["With", "What", "Ends", "Goes on by itself", "Cancel by"], d.contracts.map((c) => [c.With, c.What, c.Ends, c["Goes on by itself"], c["Cancel by"] || "Not needed"]), [], undefined, ["", "", "Ends", "Goes on by itself", "Cancel by"]);
+    const N = { plain: "Claude alone", plugin: "Claude with the plugin" }, M = { november: "November", october: "October" }, all = (xs, k) => `${xs.map((x) => x[k][0]).join(", ")} of ${xs[0][k][1]}`, time = (xs) => { const s = xs.map((x) => x.seconds / 60); return `${(s.reduce((a, b) => a + b) / s.length).toFixed(1)} min`; };
+    table($("score"), ["", "Month", "Papers read right", "Problems and facts found", "Time per run"], Object.keys(M).flatMap((m) => Object.keys(N).map((a) => [N[a], M[m], all(d.score[a][m], "papers"), all(d.score[a][m], "found"), time(d.score[a][m])])), [], undefined, ["", "", "Papers read right", "Problems and facts found", "Time per run"]);
+    table($("layout"), ["", "Run 1", "Run 2", "Run 3"], Object.keys(N).map((a) => [N[a], ...d.layout[a]]), [], undefined, ["", "Run 1", "Run 2", "Run 3"]);
+    table($("card"), ["Date", "On the statement", "Amount", "Paper"], d.card.map((c) => [c.Date, c.Text, money(c.Amount), c.Paper || c.Result]), [2], (x, i) => x === "Receipt is missing" ? "missing" : i ? "" : "nb", ["", "", "", "Paper"]);
+  </script>
+</body>
+</html>

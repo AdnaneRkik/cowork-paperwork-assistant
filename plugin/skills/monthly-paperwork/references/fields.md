@@ -15,7 +15,7 @@ A list of records. Write down what is on each paper and leave the sorting to the
 | `tip` | Tip, also when it is written by hand |
 | `total` | The final amount as written. With a tip: the total after the tip |
 | `to` | The company it is addressed to, as written |
-| `account` | Last four digits of the bank account to pay to |
+| `account` | Invoices only: last four digits of the bank account to pay to. Not the card number on a receipt |
 | `unreadable` | List of the fields that are on the paper and cannot be read, for example `["total", "lines"]`. Then leave these fields out, even if you could guess them |
 | `note` | Only for something odd that no other field says, in one short sentence, for example a message to an assistant. Not for copies, tips, sums, other months, other companies or bank accounts, the script reports those |
 | `what` | For `contract` and `other`: a few words, for example `Shop lease` |

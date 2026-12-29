@@ -16,6 +16,7 @@ def rows(p):
 PLAIN = {"the", "and", "inc", "llc", "ltd", "gmbh", "shop", "store", "company", "refund", "online"}
 def words(s): return {w for w in re.sub(r"[^a-z0-9 ]", " ", s.lower()).split() if len(w) > 3 and w not in PLAIN and not w.isdigit()}
 def alike(a, b): return bool(words(a) & words(b))
+def when(d): n = (d - date.today()).days; return ", THIS DATE HAS PASSED" if n < 0 else f", in {n} days" if n < 61 else ""
 def before(d, days, months):
     if not months: return d - timedelta(days=days)
     y, m = divmod(d.year * 12 + d.month - 1 - months, 12); return date(y, m + 1, min(d.day, calendar.monthrange(y, m + 1)[1]))
@@ -35,6 +36,7 @@ def load(path, folder):
             for k in ("date", "ends"): p[k] = iso(p[k]) if p.get(k) else None
         except (InvalidOperation, ValueError, TypeError): bad.append(f"{w}: an amount or a date is not written as described in fields.md")
         p["cur"] = (p.get("currency") or HOME).upper()
+        if p.get("kind") == "receipt": p["account"] = None  # that is the number of our own card
         if p.get("kind") in ("receipt", "invoice", "credit"):
             for k in ("vendor", "date", "total"):
                 if not p.get(k) and k not in p["unreadable"]: bad.append(f"{w}: {k} is missing. If it cannot be read, put it into unreadable")
@@ -91,6 +93,7 @@ def check(P, folder, month):
     for p in P:
         if p["kind"] not in ("receipt", "invoice", "credit") or p["aside"]: continue
         if p["cur"] == HOME and p["total"] is not None: p["usd"] = p["total"]
+        if p.get("account") and not any(alike(n, p.get("vendor") or "") for n in known): p["flags"].append((3 if p["card"] else 0, f"Not in vendors.csv, so the bank account ending in {p['account']} could not be checked" + ("" if p["card"] else ". Call the vendor before paying")))
         if p in free:
             if p["kind"] == "receipt": p["flags"].append((3, "No payment on the card statement of this month")); p["look"].append("date, total (no such payment on the card)")
             if p["usd"] is None: p["flags"].append((2, "Not in the total: the amount in dollars is not known"))
@@ -164,7 +167,7 @@ def main():
     for r, p, t in sorted(((r, p, t) for p in P for r, t in p["flags"]), key=lambda x: (x[0], x[1]["n"])): print(f"{('BEFORE PAYING', 'ASK THE VENDOR', 'CHECK', 'INFO')[r]} {p['file']}, {p.get('vendor') or ''}: {t}")
     for c in missing: print(f"MISSING {c['date']} {c['text']}, {cash(c['amount'])}")
     for p in P:
-        if p["kind"] == "contract": print(f"CONTRACT {p['file']}, {p.get('vendor')}: ends {day(p['ends']) if p.get('ends') else '?'}, " + (f"cancel by {day(p['deadline'])}" if p["deadline"] else "does not go on by itself" if p.get("renews") is False else "please look"))
+        if p["kind"] == "contract": print(f"CONTRACT {p['file']}, {p.get('vendor')}: ends {day(p['ends']) if p.get('ends') else '?'}, " + (f"cancel by {day(p['deadline'])}" + when(p["deadline"]) if p["deadline"] else "does not go on by itself" if p.get("renews") is False else "please look"))
     for c in card:
         if len(c["papers"]) > 1: print(f"ONE PAYMENT FOR SEVERAL {c['date']} {c['text']}, {cash(c['amount'])}: {', '.join(p['file'] for p in c['papers'])}")
     for p in P:

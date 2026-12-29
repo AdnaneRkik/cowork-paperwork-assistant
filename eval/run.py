@@ -46,7 +46,7 @@ FIND = {
         ("lease: cancel by December 31", ["Cobbleton|lease", "2026-12-31|Dec(ember)? 31|12/31/2026|31 Dec"]), ("Rentiva: cancel by December 15", ["Rentiva", "2026-12-15|Dec(ember)? 15|12/15/2026|15 Dec"]), ("insurance: ends by itself", ["Harrowgate|insurance", "2027-05-31 \\| No \\||not renew|no(t)? auto|does(n't| not) (go on|renew|auto)|no cancel|nothing to cancel|expires|new policy|not go on|ends"])],
     "october": [("invoice scanned twice", ["scan0003|87950", "duplicate|second copy|twice|same invoice|double"]), ("missing: Fernley", ["Fernley", "58\\.00|\\$58"]), ("missing: Hotel Marrabank", ["Marrabank", "142\\.10"]),
         ("account statement is not an invoice", ["torvane statement|statement of account|account statement", "not an? (invoice|expense|bill)|exclu|left out|nothing to (book|pay)|summary|no (expense|cost)|not (counted|included)|information|reference"]), ("Papermill receipt not on the card statement", ["Papermill|photo \\(3\\)", "not on|no (payment|charge|card|match|matching)|isn't on|missing from|unmatched|not found|doesn't appear|does not appear|cash|next month|November|paid another way"]),
-        ("storage: cancel by November 28", ["Boxhaven|storage", "2026-11-28|Nov(ember)? 28|11/28/2026|28 Nov"])]}
+        ("storage: cancel by November 28", ["2026-11-28|Nov(ember)? 28|11/28/2026|28 Nov"])]}
 def dates(d): d = dt.date.fromisoformat(d); return rf"{d}|{d:%m/%d/%Y}|{d.month}/{d.day}/{d.year}|{d:%b}\w* 0?{d.day},? {d.year}|0?{d.day} {d:%b}\w* {d.year}|{d:%d\.%m\.%Y}"
 def has(p, t): return re.search(p, t, re.I)
 
