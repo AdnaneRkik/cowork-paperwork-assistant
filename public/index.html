@@ -6,8 +6,16 @@
   <title>Paperwork assistant for Claude Cowork: receipts and invoices into Excel | Adnane R. Automations</title>
   <meta name="description" content="A plugin that turns a month of receipts, invoices and contracts into a checked Excel file for the accountant, and says what is missing. Demo with made-up papers." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/cowork-paperwork-assistant/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adnaneautomations.com/demos/cowork-paperwork-assistant/" />
+  <meta property="og:title" content="Paperwork assistant for Claude Cowork: receipts and invoices into Excel" />
+  <meta property="og:description" content="A plugin that turns a month of receipts, invoices and contracts into a checked Excel file for the accountant, and says what is missing. Demo with made-up papers." />
+  <meta property="og:image" content="https://adnaneautomations.com/demos/cowork-paperwork-assistant/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=1" />
+  <link rel="stylesheet" href="demo.css?v=3" />
   <style>
     .desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; } @media (max-width: 760px) { .desk { grid-template-columns: 1fr; } }
     .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; }
@@ -21,11 +29,12 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
     <span class="tag">Demo with made-up papers</span>
     <h1>A paperwork assistant for Claude Cowork</h1>
     <p class="lead">Saddlewick Cycles, a small bike shop, drops its receipts, invoices and contracts into one folder: photos, scans, PDFs. Claude reads them, a script checks them against the card statement, and the accountant gets one Excel file.</p>
+    <dl class="facts"><div><dt>Built with</dt><dd>Claude Cowork plugin, Python, Excel</dd></div><div><dt>Useful when</dt><dd>Receipts and invoices pile up until month end</dd></div><div><dt>Test result</dt><dd>6 of 6 test runs without a miss</dd></div></dl>
 
     <section class="panel">
       <h2>One month, 22 files</h2>
