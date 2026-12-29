@@ -4,6 +4,12 @@ A plugin that gets a month of paperwork ready for the accountant. Saddlewick Cyc
 
 This is a demo. The shop, the vendors and all papers are made up. [Click through the papers and the result](https://adnaneautomations.com/demos/cowork-paperwork-assistant/).
 
+The plugin running in Claude on the web, with the sample month attached:
+
+![Claude with the plugin: the request, what needs a person, and the Excel file next to it](public/in-claude.png)
+
+The demo page, where you can click through every paper:
+
 ![The page: 22 papers, and what was read from one of them](public/preview.png)
 
 ## What you get

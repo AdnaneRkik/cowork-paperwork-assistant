@@ -26,6 +26,7 @@
     dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: .95rem; } dt { color: var(--ink-faint); } dd { margin: 0; overflow-wrap: anywhere; } .rec + .rec { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; } .rec h3 { font-size: 1.1rem; } .rec .note { margin-top: 14px; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 18px; } td.nb { white-space: nowrap; } td.missing { color: var(--bad); font-weight: 700; } @media (max-width: 640px) { table, tbody { display: block; } tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); } tr:has(th) { display: none; } td, td.num { display: block; text-align: left; border: 0; padding: 0; } td[data-l]:not([data-l=""])::before { content: attr(data-l) ": "; color: var(--ink-faint); font-weight: 400; } }
     ol.plain { padding-left: 20px; margin: 8px 0 0; } ol.plain li { margin-bottom: 6px; color: var(--ink-soft); }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0; } figcaption { color: var(--ink-soft); font-size: .95rem; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -43,6 +44,11 @@
       <div class="thumbs" id="thumbs"></div>
       <div class="desk"><img class="big" id="big" alt="" /><div id="info" aria-live="polite"></div></div>
       <p class="row" style="margin:22px 0 0"><a class="btn btn--main" href="Paperwork.xlsx" download>Download the Excel file it made</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>In Claude</h2>
+      <figure><a href="in-claude.png"><img class="shot" src="in-claude.png" width="1600" height="803" loading="lazy" alt="Claude with the plugin: one sentence asks for the November paperwork, Claude lists what needs a person, and the Excel file is open next to it" /></a><figcaption>The plugin running in Claude on the web, with the sample month attached. The Excel file opens next to the chat, and what needs a person comes first: here a changed bank account.</figcaption></figure>
     </section>
 
     <section class="panel">
