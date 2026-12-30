@@ -2,13 +2,13 @@
 
 A plugin that gets a month of paperwork ready for the accountant. Saddlewick Cycles, a small bike shop, drops receipts, invoices and contracts into one folder: photos, scans and PDFs. Claude reads them. A script compares them with the card statement and the vendor list, adds up, and writes one Excel file.
 
-This is a demo. The shop, the vendors and all papers are made up. [Click through the papers and the result](https://adnaneautomations.com/demos/cowork-paperwork-assistant/).
+The shop is an example, with sample vendors and papers. [Click through the papers and the result](https://adnaneautomations.com/demos/cowork-paperwork-assistant/).
 
 The plugin running in Claude on the web, with the sample month attached:
 
 ![Claude with the plugin: the request, what needs a person, and the Excel file next to it](public/in-claude.png)
 
-The demo page, where you can click through every paper:
+The project page, where you can click through every paper:
 
 ![The page: 22 papers, and what was read from one of them](public/preview.png)
 
@@ -43,7 +43,7 @@ To use it for another company, change `vendors.csv` and [settings.json](plugin/s
 | `vendors.csv` | `vendor`, `category`, `bank_account_ends_in` (may be empty) |
 
 ## Results
-Two made-up months, each given to Claude three times without and three times with the plugin. The right results were written down first ([eval/papers.py](eval/papers.py)), and fixed rules compare. No AI is involved in grading.
+Two sample months, each given to Claude three times without and three times with the plugin. The right results were written down first ([eval/papers.py](eval/papers.py)), and fixed rules compare. No AI is involved in grading.
 <!-- results -->
 | | Papers read right, each run | Problems and facts found, each run |
 |---|---|---|
