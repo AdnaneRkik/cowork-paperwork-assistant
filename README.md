@@ -1,5 +1,7 @@
 # Paperwork assistant for Claude Cowork
 
+[![Tests](https://github.com/AdnaneRkik/cowork-paperwork-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/cowork-paperwork-assistant/actions/workflows/tests.yml)
+
 A plugin that gets a month of paperwork ready for the accountant. Saddlewick Cycles, a small bike shop, drops receipts, invoices and contracts into one folder: photos, scans and PDFs. Claude reads them. A script compares them with the card statement and the vendor list, adds up, and writes one Excel file.
 
 The shop is an example, with sample vendors and papers. [Click through the papers and the result](https://adnaneautomations.com/demos/cowork-paperwork-assistant/).
