@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=3" />
+  <link rel="stylesheet" href="demo.css?v=4" />
   <style>
     .desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; } @media (max-width: 760px) { .desk { grid-template-columns: 1fr; } }
     .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; }
@@ -34,8 +34,9 @@
   <main class="page">
     <span class="tag">Sample papers</span>
     <h1>A paperwork assistant for Claude Cowork</h1>
+    <p class="q">A shoebox of receipts in, one checked Excel file out.</p>
     <p class="lead">Saddlewick Cycles, a small bike shop, drops its receipts, invoices and contracts into one folder: photos, scans, PDFs. Claude reads them, a script checks them against the card statement, and the accountant gets one Excel file.</p>
-    <dl class="facts"><div><dt>Built with</dt><dd>Claude Cowork plugin, Python, Excel</dd></div><div><dt>Useful when</dt><dd>Receipts and invoices pile up until month end</dd></div><div><dt>Test result</dt><dd>6 of 6 test runs without a miss</dd></div></dl>
+    <dl class="facts"><div><dt>Built with</dt><dd>Claude Cowork plugin, Python, Excel</dd></div><div><dt>Useful when</dt><dd>Receipts and invoices pile up until month end</dd></div><div><dt>Test result</dt><dd>Every planted problem found in 6 of 6 test runs</dd></div></dl>
 
     <section class="panel">
       <h2>One month, 22 files</h2>
@@ -65,16 +66,15 @@
     </section>
 
     <section class="panel">
-      <h2>Do you need a plugin for this?</h2>
-      <p style="margin-top:0">For a single month, no. We gave Claude the same papers without the plugin, three times for each month, and it read every paper right. It also found the duplicates, the changed bank account and the missing receipts. If you do this once, just ask Claude.</p>
-      <div class="scroll"><table id="score"></table></div>
-      <p>The plugin is for doing it every month:</p>
+      <h2>Why not just ask Claude?</h2>
+      <p style="margin-top:0">For one month you can. For every month, three things have to be the same each time:</p>
       <ul class="plain">
         <li><b>The sum is always checked.</b> Without the plugin, two of three November runs did not notice the invoice that is $20 too high.</li>
         <li><b>The Excel file always looks the same.</b> Without it, every run had other sheets and columns, and in one the total did not work because the formula counted itself.</li>
         <li><b>The same papers give the same numbers.</b> In all three runs of each month. Only the wording of Claude's notes changes.</li>
       </ul>
-      <details style="margin-top:16px"><summary>The sheets in the Excel file, three November runs each</summary><div class="scroll"><table id="layout"></table></div></details>
+      <details style="margin-top:16px"><summary>The full comparison, with and without the plugin</summary><p>I gave Claude the same papers without the plugin, three times for each month. It read every paper right, and found the duplicates, the changed bank account and the missing receipts.</p><div class="scroll"><table id="score"></table></div></details>
+      <details style="margin-top:10px"><summary>The sheets in the Excel file, three November runs each</summary><div class="scroll"><table id="layout"></table></div></details>
       <p class="muted">Tested in Claude Code with Claude Sonnet 5, which loads the same plugin format. The right results were written down before, and fixed rules compare.</p>
     </section>
 
@@ -90,7 +90,7 @@
     </section>
 
     <section class="panel">
-      <h2>What to know before you use something like this</h2>
+      <h2>Good to know</h2>
       <ul class="plain">
         <li>The originals stay as they are. The results are new files.</li>
         <li>It pays nothing and books nothing. A person decides about every flagged paper.</li>
@@ -99,7 +99,8 @@
         <li>Receipts are private. Claude processes the files in the connected folder, so connect only what it needs.</li>
         <li>For your company the vendor list, the categories and the layout of the Excel file change.</li>
       </ul>
-      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own paperwork</a><a class="btn" href="https://github.com/AdnaneRkik/cowork-paperwork-assistant">Read the code</a></p>
+      <p style="margin:16px 0 0">I am Adnane, a freelancer from Madrid: Top Rated Plus on Upwork, with 85 finished projects.</p>
+      <p class="row" style="margin:14px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own paperwork</a><a class="btn" href="https://github.com/AdnaneRkik/cowork-paperwork-assistant">Read the code</a><a class="btn" href="https://adnaneautomations.com/about#faq">Common questions</a></p>
     </section>
   </main>
   <footer class="foot">Built by Adnane Rkik. Not affiliated with Anthropic.</footer>
@@ -112,14 +113,14 @@
       [...$("thumbs").children].forEach((b) => b.setAttribute("aria-pressed", b === button)); $("big").src = x.img; $("big").alt = `The paper ${x.file}`; const out = [];
       for (const p of of(d.papers, x.file)) out.push(rec(p.Vendor, "In the total", urgent(p) ? "pill--high" : "pill--ok", [["Kind", p.Kind], ["Number", p.Number], ["Date", p.Date], ["Category", p.Category], ["Tax", money(p.Tax, p.Currency)], ["Tip", money(p.Tip, p.Currency)], ["Total on the paper", money(p["Total on the paper"], p.Currency)], ["Counted as", p.Currency === "USD" && typeof p["Total on the paper"] === "number" ? null : money(p["Total in USD"])], ["Paid", p.Paid]], p["Please look at"], urgent(p)));
       for (const p of of(d.out, x.file)) out.push(rec(p.Vendor || "Not a bill", "Left out", "", [["Number", p.Number], ["Date", p.Date], ["Total on the paper", money(p["Total on the paper"], p.Currency)]], p["Why it is not in the total"], urgent(p)));
-      for (const p of of(d.contracts, x.file)) out.push(rec(p.With, "Contract", "", [["What", p.What], ["Ends", p.Ends], ["Goes on by itself", p["Goes on by itself"]], ["Cancel by", p["Cancel by"]]], p["Please look at"]));
+      for (const p of of(d.contracts, x.file)) out.push(rec(p.With, "Contract", "", [["What", p.What], ["Ends", p.Ends], ["Renews automatically", p["Goes on by itself"]], ["Cancel by", p["Cancel by"]]], p["Please look at"]));
       $("info").replaceChildren(el("p", "muted", x.file), ...out); $("info").firstChild.style.marginTop = 0;
     };
     d.files.forEach((x) => { const b = el("button"), i = el("img"); b.type = "button"; b.setAttribute("aria-label", x.file); i.src = x.img; i.alt = ""; i.loading = "lazy"; const p = of(d.papers, x.file); b.append(i, el("i", urgent({ File: x.file }) ? "bad" : p.length ? "" : "out")); b.onclick = (e) => { show(x, b); if (e.isTrusted && matchMedia("(max-width: 760px)").matches) $("info").scrollIntoView({ behavior: "smooth", block: "start" }); }; $("thumbs").append(b); });
     $("thumbs").children[d.files.findIndex((x) => x.file.startsWith("brightpeddle"))].click();
     const table = (t, head, rows, num = [], cls = () => "", labels = []) => { const line = (tag, xs) => { const tr = el("tr"); xs.forEach((x, i) => tr.append(el(tag, num.includes(i) ? "num" : tag === "td" ? cls(x, i) : "", x))); if (tag === "td") [...tr.children].forEach((c, i) => { if (labels[i]) c.dataset.l = labels[i]; }); return tr; }; t.append(line("th", head), ...rows.map((r) => line("td", r))); };
     const look = []; for (const l of d.look) { if (l["How urgent"] === "For information") continue; const same = look.find((r) => l.File && r.file === l.File && r[0] === l["How urgent"]); if (same) same[2] += ` ${l.What}`; else look.push(Object.assign([l["How urgent"], l.Vendor, l.What], { file: l.File })); } table($("look"), ["How urgent", "Vendor", "What"], look, [], (x, i) => i ? "" : ["Before paying", "Ask the vendor"].includes(x) ? "missing nb" : "nb");
-    table($("contracts"), ["With", "What", "Ends", "Goes on by itself", "Cancel by"], d.contracts.map((c) => [c.With, c.What, c.Ends, c["Goes on by itself"], c["Cancel by"] || "Not needed"]), [], undefined, ["", "", "Ends", "Goes on by itself", "Cancel by"]);
+    table($("contracts"), ["With", "What", "Ends", "Renews automatically", "Cancel by"], d.contracts.map((c) => [c.With, c.What, c.Ends, c["Goes on by itself"], c["Cancel by"] || "Not needed"]), [], undefined, ["", "", "Ends", "Renews automatically", "Cancel by"]);
     const N = { plain: "Claude alone", plugin: "Claude with the plugin" }, M = { november: "November", october: "October" }, all = (xs, k) => `${xs.map((x) => x[k][0]).join(", ")} of ${xs[0][k][1]}`, time = (xs) => { const s = xs.map((x) => x.seconds / 60); return `${(s.reduce((a, b) => a + b) / s.length).toFixed(1)} min`; };
     table($("score"), ["", "Month", "Papers read right", "Problems and facts found", "Time per run"], Object.keys(M).flatMap((m) => Object.keys(N).map((a) => [N[a], M[m], all(d.score[a][m], "papers"), all(d.score[a][m], "found"), time(d.score[a][m])])), [], undefined, ["", "", "Papers read right", "Problems and facts found", "Time per run"]);
     table($("layout"), ["", "Run 1", "Run 2", "Run 3"], Object.keys(N).map((a) => [N[a], ...d.layout[a]]), [], undefined, ["", "Run 1", "Run 2", "Run 3"]);

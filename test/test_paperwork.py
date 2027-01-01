@@ -32,7 +32,7 @@ class Months(unittest.TestCase):
     def test_october(self):
         t, ics = self.month("october"); self.assertIn("TOTAL 11 papers, $2,596.44. 13 files", t); self.assertEqual(t.count("MISSING "), 2); self.assertNotIn("BEFORE PAYING", t); self.assertNotIn("ASK THE VENDOR", t); self.assertIn("20261128", ics)
     def test_totals_by_hand(self):
-        """The same totals, added up here from the list of made-up papers in another way."""
+        """The same totals, added up here from the list of sample papers in another way."""
         for m, want in (("november", 3305.40), ("october", 2596.44)):
             P, card, month = MONTHS[m]; flat = [q for p in P for q in p.get("parts", [p]) if "total" in q and not q.get("again") and q["date"].startswith(month) and "Stables" not in q.get("to", "")]
             usd = {"EUR": 125.86, "CAD": 168.95}; self.assertAlmostEqual(sum(usd.get(q.get("currency"), q["total"]) for q in flat), want, 2)
@@ -45,6 +45,11 @@ class Rules(unittest.TestCase):
         _, t, _ = small([paper(), paper(file="b.pdf", lines=[120], total=120)], []); self.assertIn("Same number as a.pdf, but another total", t); self.assertIn("TOTAL 1 papers, $100.00", t)
     def test_same_amount_twice_with_two_numbers_counts_twice(self):
         _, t, _ = small([paper(), paper(file="b.pdf", number="2")], [("2026-11-06", "TORVANE PARTS", 100), ("2026-11-07", "TORVANE PARTS", 100)]); self.assertIn("TOTAL 2 papers, $200.00", t); self.assertNotIn("MISSING", t)
+    def test_daily_parking_with_one_receipt_photographed_twice(self):
+        park = lambda file, date: paper(file=file, kind="receipt", vendor="Alderway Parking", number=None, date=date, lines=[12], total=12)
+        card = [("2026-11-05", "ALDERWAY PARKING", 12), ("2026-11-06", "ALDERWAY PARKING", 12)]
+        _, t, _ = small([park("a.pdf", "2026-11-05"), park("b.pdf", "2026-11-05"), park("c.pdf", "2026-11-06")], card, vendors=(("Alderway Parking", "", "Travel"),)); self.assertIn("TOTAL 2 papers, $24.00", t)
+        _, t, _ = small([park("a.pdf", "2026-11-05"), park("b.pdf", "2026-11-05")], [card[0], card[0]], vendors=(("Alderway Parking", "", "Travel"),)); self.assertIn("TOTAL 2 papers, $24.00", t)
     def test_reading_order_does_not_matter(self):
         out = set()
         for m in (records("november"), records("november")[::-1]):

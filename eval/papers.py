@@ -1,4 +1,4 @@
-"""The made-up papers of Saddlewick Cycles. The pictures are drawn from this list, so the right results are known before any AI reads them."""
+"""The sample papers of Saddlewick Cycles, an example bike shop. The pictures are drawn from this list, so the right results are known before any AI reads them."""
 US = "Saddlewick Cycles, 14 Millrace Lane, Dunmore, OH"
 def receipt(file, vendor, date, items, tax=0, **k): net = round(sum(a for _, a in items), 2); return {"file": file, "kind": "receipt", "vendor": vendor, "date": date, "items": items, "tax": tax, "total": round(net + tax + k.get("tip", 0), 2), **k}
 def invoice(file, vendor, number, date, rows, tax=0, **k): net = round(sum(q * p for _, q, p in rows), 2); return {"file": file, "kind": "invoice", "vendor": vendor, "number": number, "date": date, "rows": rows, "tax": tax, "total": k.pop("total", round(net + tax, 2)), "to": k.pop("to", US), **k}

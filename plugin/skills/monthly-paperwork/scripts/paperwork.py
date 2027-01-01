@@ -48,6 +48,7 @@ def load(path, folder):
         except (InvalidOperation, ValueError, TypeError): bad.append(f"{w}: an amount or a date is not written as described in fields.md")
         p["cur"] = (p.get("currency") or HOME).upper()
         if p.get("kind") == "receipt": p["account"] = None  # that is the number of our own card
+        if p.get("kind") == "credit" and p.get("total") and p["total"] > 0: bad.append(f"{w}: a credit note gives money back, so write its total and lines with a minus")
         if p.get("kind") in ("receipt", "invoice", "credit"):
             for k in ("vendor", "date", "total"):
                 if not p.get(k) and k not in p["unreadable"]: bad.append(f"{w}: {k} is missing. If it cannot be read, put it into unreadable")
@@ -69,7 +70,15 @@ def check(P, folder, month):
         if p["kind"] in ("contract", "other"): continue
         v = p["known"] = vendor(p.get("vendor") or "", known); p["category"] = (v or {}).get("category") or "To be decided"
         # 1. Does it belong here? Second copies, other companies and other months do not count
+        # Two parking tickets of $12.00 on one day are two payments when the card shows both
+        twins = [q for q in seen if not q.get("number") and not p.get("number") and p["date"] and q["date"] == p["date"] and q["total"] == p["total"] and same(p.get("vendor") or "", q.get("vendor") or "")]
+        paid = [c for c in card if p["date"] and c["amount"] == p["total"] and alike(c["text"], p.get("vendor") or "") and -1 <= (c["date"] - p["date"]).days <= 3]
+        # Charges that belong to the same kind of receipt of another day (daily parking) do not prove a second payment
+        others = [q for q in P if q["kind"] == "receipt" and q["date"] and q["date"] != p["date"] and q["total"] == p["total"] and same(p.get("vendor") or "", q.get("vendor") or "")]
+        two = bool(twins) and len(paid) - len(others) > len(twins)
+        if two: p["flags"].append((2, f"Same vendor, day and amount as {twins[0]['file']}. Counted as a second payment, because the card shows {len(paid)}. Please check that it is not the same receipt"))
         for q in seen:
+            if q in twins and two: continue
             same_nr = p.get("number") and q.get("number") and str(p["number"]).lower() == str(q["number"]).lower(); no_nr = not p.get("number") and not q.get("number") and p["date"] and p["date"] == q["date"] and p["total"] and p["total"] == q["total"]
             if same(p.get("vendor") or "", q.get("vendor") or "") and (same_nr or no_nr):
                 p["aside"] = f"Second copy of {q['file']}"
@@ -83,7 +92,8 @@ def check(P, folder, month):
             s = sum(p["lines"]) + (p["tax"] or 0) + (p["tip"] or 0)
             if s != p["total"]: p["flags"].append((1, f"The lines add up to {cash(s, p['cur'])}, the paper says {cash(p['total'], p['cur'])}. Difference {cash(abs(p['total'] - s), p['cur'])}")); p["look"].append("lines, tax, tip, total (they do not add up)")
         # 3. Is the bank account the one we know?
-        if v and p.get("account") and str(p["account"])[-4:] != v["bank_account_ends_in"].zfill(4): p["flags"].append((0, f"The bank account has changed: it ends in {p['account']}, we know {v['bank_account_ends_in']}. Call the vendor on a known number before paying")); p["look"].append("account")
+        ours = (v or {}).get("bank_account_ends_in", "").strip()
+        if ours and p.get("account") and str(p["account"])[-4:] != ours.zfill(4): p["flags"].append((0, f"The bank account has changed: it ends in {p['account']}, we know {v['bank_account_ends_in']}. Call the vendor on a known number before paying")); p["look"].append("account")
     # 4. The card statement. Only papers that count, the surest pairs first
     free = [p for p in P if p["kind"] in ("receipt", "invoice", "credit") and not p["aside"]]
     def join(c, ps):
@@ -107,7 +117,7 @@ def check(P, folder, month):
     for p in P:
         if p["kind"] not in ("receipt", "invoice", "credit") or p["aside"]: continue
         if p["cur"] == HOME and p["total"] is not None: p["usd"] = p["total"]
-        if p.get("account") and not p["known"]: p["flags"].append((3 if p["card"] else 0, f"Not in vendors.csv, so the bank account ending in {p['account']} could not be checked" + ("" if p["card"] else ". Call the vendor before paying")))
+        if p.get("account") and not (p["known"] or {}).get("bank_account_ends_in", "").strip(): p["flags"].append((3 if p["card"] else 0, ("No bank account in vendors.csv" if p["known"] else "Not in vendors.csv") + f", so the bank account ending in {p['account']} could not be checked" + ("" if p["card"] else ". Call the vendor before paying")))
         if p in free:
             if p["kind"] == "receipt": p["flags"].append((3, "No payment on the card statement of this month")); p["look"].append("date, total (no such payment on the card)")
             if p["usd"] is None: p["flags"].append((2, "Not in the total: the amount in dollars is not known"))

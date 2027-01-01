@@ -1,8 +1,8 @@
 {
   "name": "adnane-paperwork",
-  "description": "Demo plugin by Adnane Rkik. The company in it is made up.",
+  "description": "A Claude plugin by Adnane Rkik, with an example company.",
   "owner": { "name": "Adnane Rkik", "url": "https://adnaneautomations.com" },
   "plugins": [
-    { "name": "paperwork", "source": "./plugin", "description": "Demo: turns a month of receipts, invoices and contracts into a checked Excel file and says what is missing." }
+    { "name": "paperwork", "source": "./plugin", "description": "Turns a month of receipts, invoices and contracts into a checked Excel file and says what is missing." }
   ]
 }
